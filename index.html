@@ -80,6 +80,15 @@ svg.map{width:100%;max-width:1150px;height:auto;display:block;overflow:visible}
 @media(max-width:600px){.chart .tk,.chart .pt text{font-size:19px}.chart .nm{font-size:20px}.chart .ln{stroke-width:3}.chart .ln.hell{stroke-width:2.4}}
 .page .infobox{border:1px solid var(--line);padding:14px 16px;margin:1.5em 0}
 .page .infobox b{display:block;margin-bottom:6px}
+/* Bild vergrößern */
+.page img.zoom{cursor:zoom-in}
+.page img.zoom:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#lb{position:fixed;inset:0;background:#111e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;z-index:30;cursor:zoom-out}
+#lb.open{display:flex}
+#lb img{max-width:92vw;max-height:80vh;background:#fff;display:block}
+#lb p{color:#fff;font-size:.9rem;max-width:70ch;text-align:center;line-height:1.4}
+#lb .x{border-color:#fff;color:#fff;background:none}
+#lb .x:hover{background:#fff;color:#111}
 [hidden]{display:none!important}
 #modal{position:fixed;inset:0;background:#111c;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 #modal.open{display:flex}
@@ -126,6 +135,8 @@ footer a{color:inherit;text-decoration:none}footer a:hover{color:var(--line)}
   </main>
   <footer><a href="#impressum">Impressum</a></footer>
 </div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Vergrößerte Ansicht"><button class="x" aria-label="Schließen">×</button><img alt=""><p></p></div>
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card" id="card"></div></div>
 
@@ -291,11 +302,20 @@ const MENU=[['juedische-geschichte-in-sueddeutschland'],['juedische-gemeinde-in-
 const nav=document.getElementById('nav'),vm=document.getElementById('view-map'),vp=document.getElementById('view-page');
 MENU.forEach(([slug,name])=>{const a=document.createElement('a');a.href='#'+slug;a.dataset.slug=slug;
   a.innerHTML=`<span>${esc(name||PAGES[slug].titel)}</span>`;nav.append(a)});
+
+/* ---------- Bild vergrößern ---------- */
+const lb=document.getElementById('lb'),lbi=lb.querySelector('img'),lbp=lb.querySelector('p');
+function lbOpen(img){lbi.onload=()=>{lbi.style.width=Math.min(lbi.naturalWidth*1.7,innerWidth*.92)+'px'};lbi.removeAttribute('style');lbi.src=img.src;lbi.alt=img.alt;lbp.textContent=img.alt;lb.classList.add('open')}
+function lbClose(){lb.classList.remove('open')}
+lb.addEventListener('click',lbClose);
+vp.addEventListener('click',e=>{const i=e.target.closest('img.zoom');if(i)lbOpen(i)});
+vp.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('img.zoom');if(i&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lbOpen(i)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')lbClose()});
 function render(b){
   if(b.typ==='ueberschrift')return `<h3>${esc(b.text)}</h3>`;
   if(b.typ==='bild')return `<figure${b.groesse?` class="${b.groesse}"`:''}><img src="${esc(b.src)}" alt="${esc(b.alt||'')}" loading="lazy">${b.unterschrift?`<figcaption>${esc(b.unterschrift)}</figcaption>`:''}</figure>`;
   if(b.typ==='info')return `<div class="infobox"><b>${esc(b.titel)}</b>${(b.zeilen||[]).map(z=>`<div>${esc(z)}</div>`).join('')}</div>`;
-  if(b.typ==='bilderreihe')return `<figure class="reihe"><div class="rz">${b.bilder.map(i=>`<img src="${esc(i.src)}" alt="${esc(i.alt||b.unterschrift||'')}" loading="lazy" style="flex:${i.verhaeltnis||1} 1 0;min-width:0">`).join('')}</div>${b.unterschrift?`<figcaption>${esc(b.unterschrift)}</figcaption>`:''}</figure>`;
+  if(b.typ==='bilderreihe')return `<figure class="reihe"><div class="rz">${b.bilder.map(i=>`<img src="${esc(i.src)}" alt="${esc(i.alt||b.unterschrift||'')}" loading="lazy"${b.vergroessern?' class="zoom" tabindex="0" role="button"':''} style="flex:${i.verhaeltnis||1} 1 0;min-width:0">`).join('')}</div>${b.unterschrift?`<figcaption>${esc(b.unterschrift)}</figcaption>`:''}</figure>`;
   if(b.typ==='namen')return `<ul class="namen">${b.namen.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
   if(b.typ==='diagramm'){CHARTS.push(b);return `<figure class="chart" data-i="${CHARTS.length-1}"></figure>`}
   return paras(b.text);
