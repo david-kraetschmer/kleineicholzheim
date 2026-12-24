@@ -293,12 +293,12 @@ function build(){
 function fitMobile(){
   if(!svg.dataset.full)return;
   const m=innerWidth<=820;
-  svg.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',m?15:10));
-  svg.querySelectorAll('.hit').forEach(c=>c.setAttribute('r',m?28:30));
-  svg.querySelectorAll('.ring').forEach(c=>c.setAttribute('r',m?30:26));
+  svg.querySelectorAll('.dot').forEach(c=>c.setAttribute('r',m?12:10));
+  svg.querySelectorAll('.hit').forEach(c=>c.setAttribute('r',m?26:30));
+  svg.querySelectorAll('.ring').forEach(c=>c.setAttribute('r',m?26:26));
   svg.setAttribute('viewBox',svg.dataset.full);
   if(!m)return;
-  try{const b=svg.getBBox();if(b.width>200){const p=24,y0=Math.max(b.y,(+svg.dataset.cut||0)-14),y1=b.y+b.height;svg.setAttribute('viewBox',`${b.x-p} ${y0-p} ${b.width+2*p} ${y1-y0+2*p}`)}}catch(e){}
+  try{const b=svg.getBBox();if(b.width>200){const p=24,y0=Math.max(b.y,(+svg.dataset.cut||0)-14),y1=b.y+b.height;const xs=[...svg.querySelectorAll('.dot')].map(c=>+c.getAttribute('cx')),x0=Math.min(...xs)-235,x1=Math.max(...xs)+265;svg.setAttribute('viewBox',`${x0} ${y0-p} ${x1-x0} ${y1-y0+2*p}`)}}catch(e){}
 }
 let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{fitMobile();if(innerWidth>820)closeMenu()},150)});
 
