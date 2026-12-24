@@ -123,6 +123,11 @@ footer a{color:inherit;text-decoration:none}footer a:hover{color:var(--line)}
  header.side.open #burger .b1{display:none}header.side.open #burger .b2{display:block}
  nav{display:none;position:absolute;left:0;right:0;top:100%;margin:0;padding:18px 20px 24px;background:var(--bg);border-bottom:1px solid #1b191726;box-shadow:0 14px 18px -14px #0003}
  header.side.open nav{display:flex}
+ #view-map:not([hidden]){display:flex;flex-direction:column}
+ #view-map h2{order:1}
+ #view-map svg.map{order:2;width:calc(100% + 40px)!important;max-width:none;margin:0 -20px}
+ #view-map .intro{order:3;margin:14px 0 26px}
+ #view-map .index{order:4}
  .lab,.town,.conn{display:none}.index{display:block}
  nav a{font-size:.95rem}
 }
@@ -169,6 +174,7 @@ const LH=47; /* Zeilenabstand der Beschriftung */
 function build(){
   svg.innerHTML='';
   const CUT=390; /* oben abgeschnitten: Linien beginnen erst hier */
+  svg.dataset.cut=CUT;
   const defs=el('defs',{},svg),cpth=el('clipPath',{id:'mapclip'},defs);el('rect',{x:0,y:CUT,width:4000,height:3000},cpth);
   const gMap=el('g',{},svg),gRoads=el('g',{'clip-path':'url(#mapclip)'},gMap);
   ROADS.forEach(([d,w])=>el('path',{d,fill:'none',stroke:INK,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},gRoads));
@@ -292,7 +298,7 @@ function fitMobile(){
   svg.querySelectorAll('.ring').forEach(c=>c.setAttribute('r',m?30:26));
   svg.setAttribute('viewBox',svg.dataset.full);
   if(!m)return;
-  try{const b=svg.getBBox();if(b.width>200){const p=50;svg.setAttribute('viewBox',`${b.x-p} ${b.y-p} ${b.width+2*p} ${b.height+2*p}`)}}catch(e){}
+  try{const b=svg.getBBox();if(b.width>200){const p=24,y0=Math.max(b.y,(+svg.dataset.cut||0)-14),y1=b.y+b.height;svg.setAttribute('viewBox',`${b.x-p} ${y0-p} ${b.width+2*p} ${y1-y0+2*p}`)}}catch(e){}
 }
 let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{fitMobile();if(innerWidth>820)closeMenu()},150)});
 
