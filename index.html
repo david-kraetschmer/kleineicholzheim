@@ -460,7 +460,7 @@ function route(){
     drawCharts();document.title=pg.titel+' · Kleineicholzheim'}else document.title='Jüdisches Leben in Kleineicholzheim';
   nav.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.slug===(pg?slug:'menschen-und-orte')));
   scrollTo(0,0);
-  if(!pg){fitMobile();const h=HOUSES.find(x=>x.id===query.get('station'));if(h)open(h,null)}
+  if(!pg){build();const h=HOUSES.find(x=>x.id===query.get('station'));if(h)open(h,null)}
 }
 addEventListener('hashchange',route);route();
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{vm.hidden=false;build();route()});
